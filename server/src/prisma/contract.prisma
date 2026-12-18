@@ -1,0 +1,81 @@
+// Spotify Clone database contract
+
+model User {
+  id         Int        @id @default(autoincrement())
+  email      String     @unique
+  username   String?    @unique
+  name       String?
+  password   String
+  createdAt  TimestamptzString @default(now())
+  updatedAt  temporal.updatedAtString()
+
+  playlists  Playlist[]
+  favorites  Favorite[]
+}
+
+model Artist {
+  id         Int        @id @default(autoincrement())
+  name       String     @unique
+  imageUrl   String?
+
+  albums     Album[]
+  songs      Song[]
+}
+
+model Album {
+  id         Int        @id @default(autoincrement())
+  title      String
+  coverUrl   String?
+  artistId   Int
+
+  artist     Artist     @relation(fields: [artistId], references: [id])
+  songs      Song[]
+}
+
+model Song {
+  id         Int        @id @default(autoincrement())
+  title      String
+  audioUrl   String
+  coverUrl   String?
+  duration   Int
+  artistId   Int
+  albumId    Int?
+
+  artist     Artist     @relation(fields: [artistId], references: [id])
+  album      Album?     @relation(fields: [albumId], references: [id])
+
+  favorites  Favorite[]
+  playlists  PlaylistSong[]
+}
+
+model Playlist {
+  id         Int        @id @default(autoincrement())
+  name       String
+  userId     Int
+  createdAt  TimestamptzString @default(now())
+  updatedAt  temporal.updatedAtString()
+
+  user       User       @relation(fields: [userId], references: [id])
+  songs      PlaylistSong[]
+}
+
+model PlaylistSong {
+  playlistId Int
+  songId     Int
+
+  playlist   Playlist   @relation(fields: [playlistId], references: [id])
+  song       Song       @relation(fields: [songId], references: [id])
+
+  @@id([playlistId, songId])
+}
+
+model Favorite {
+  userId     Int
+  songId     Int
+  createdAt  TimestamptzString @default(now())
+
+  user       User       @relation(fields: [userId], references: [id])
+  song       Song       @relation(fields: [songId], references: [id])
+
+  @@id([userId, songId])
+}
